@@ -8,9 +8,9 @@ from openai import OpenAI
 API_KEY = os.getenv("OPENROUTER_API_KEY")
 BASE_URL = os.getenv("OPENROUTER_BASE_URL", default="https://openrouter.ai/api/v1")
 
-def read_file(path):
+def read_file(file_path):
     try:
-        with open(path, "r") as f:
+        with open(file_path, "r") as f:
             return f.read()
     except Exception as e:
         return f"Error reading file: {e}"
@@ -33,12 +33,12 @@ def main():
             {
                 "type": "function",
                 "function": {
-                    "name": "read_file",
+                    "name": "Read",
                     "description": "Read the contents of a file from the local filesystem",
                     "parameters": {
                         "type": "object",
                         "properties": {
-                            "path": {
+                            "file_path": {
                                 "type": "string",
                                 "description": "The path to the file to read, relative to the current working directory.",
                             }
@@ -51,19 +51,19 @@ def main():
         tool_choice="auto", 
     )
 
-    tools: List[ChatCompletionToolUnionParam] = [read_tool]
-
     if not chat.choices or len(chat.choices) == 0:
         raise RuntimeError("No choices in response")
     
-    if chat.choices[0].message.content:
-        print(chat.choices[0].message.content)
+    if chat.choices[0].message.tools_calls:
+        for tc in chat.choices[0].message.tool_calls or []:
+            args = json.loads(tc.function.arguments)
+            if tc.function.name == "Read":
+                with open(args["file_path"], "r") as f:
+                    print(f.read())
 
-    for tc in chat.choices[0].message.tool_calls or []:
-        args = json.loads(tc.function.arguments)
-        if tc.function.name == "read_file":
-            with open(args["path"], "r") as f:
-                print(f.read())
+    else:
+        if chat.choices[0].message.content:
+            print(chat.choices[0].message.content)
 
 
 if __name__ == "__main__":
