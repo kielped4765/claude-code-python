@@ -1,6 +1,5 @@
 import argparse
 import os
-from pyexpat.errors import messages
 import sys
 import json 
 
@@ -27,10 +26,12 @@ def main():
 
     client = OpenAI(api_key=API_KEY, base_url=BASE_URL)
 
+    messages=[{"role": "user", "content": args.p}],
+
     while True:
         chat = client.chat.completions.create(
             model="anthropic/claude-haiku-4.5",
-            messages=[{"role": "user", "content": args.p}],
+            messages=messages,
             tools=[
                 {
                     "type": "function",
@@ -56,7 +57,6 @@ def main():
         if not chat.choices or len(chat.choices) == 0:
                 raise RuntimeError("no choices in response")
 
-        response = chat.choices[0].message
         response_message = chat.choices[0].message
 
         message_dict = {
@@ -77,7 +77,7 @@ def main():
                 ]
         messages.append(message_dict)
         if not message_dict.get("tool_calls"):
-                print(response.content)
+                print(response_message.content)
                 break
     
     if chat.choices[0].message.tool_calls:
