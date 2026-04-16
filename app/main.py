@@ -39,7 +39,7 @@ def main():
                     },
                 }
             }
-        ]
+        ],
         tool_choice="auto", 
     )
 
