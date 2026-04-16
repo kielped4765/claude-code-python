@@ -43,7 +43,7 @@ def main():
                                 "description": "The path to the file to read, relative to the current working directory.",
                             }
                         },
-                        "required": ["path"],
+                        "required": ["file_path"],
                     },
                 }
             }
@@ -54,7 +54,7 @@ def main():
     if not chat.choices or len(chat.choices) == 0:
         raise RuntimeError("No choices in response")
     
-    if chat.choices[0].message.tools_calls:
+    if chat.choices[0].message.tool_calls:
         for tc in chat.choices[0].message.tool_calls or []:
             args = json.loads(tc.function.arguments)
             if tc.function.name == "Read":
