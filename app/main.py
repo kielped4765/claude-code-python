@@ -40,7 +40,7 @@ def main():
                 }
             }
         ]
-        tool_choice="auto" 
+        tool_choice="auto", 
     )
 
     if not chat.choices or len(chat.choices) == 0:
