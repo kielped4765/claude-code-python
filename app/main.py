@@ -26,7 +26,7 @@ def main():
 
     client = OpenAI(api_key=API_KEY, base_url=BASE_URL)
 
-    messages=[{"role": "user", "content": args.p}],
+    messages=[{"role": "user", "content": args.p}]
 
     while True:
         chat = client.chat.completions.create(
@@ -75,21 +75,23 @@ def main():
                     }
                     for tc in response_message.tool_calls
                 ]
+
+        if chat.choices[0].message.tool_calls:
+            for tc in chat.choices[0].message.tool_calls or []:
+                args = json.loads(tc.function.arguments)
+                if tc.function.name == "Read":
+                    with open(args["file_path"], "r") as f:
+                        print(f.read())
+
         messages.append(message_dict)
         if not message_dict.get("tool_calls"):
                 print(response_message.content)
                 break
-    
-    if chat.choices[0].message.tool_calls:
-        for tc in chat.choices[0].message.tool_calls or []:
-            args = json.loads(tc.function.arguments)
-            if tc.function.name == "Read":
-                with open(args["file_path"], "r") as f:
-                    print(f.read())
 
-    else:
-        if chat.choices[0].message.content:
-            print(chat.choices[0].message.content)
+
+        else:
+            if chat.choices[0].message.content:
+                print(chat.choices[0].message.content)
 
 
 if __name__ == "__main__":
