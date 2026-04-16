@@ -75,24 +75,19 @@ def main():
                     }
                     for tc in response_message.tool_calls
                 ]
+        messages.append(message_dict)
 
         if chat.choices[0].message.tool_calls:
             for tc in chat.choices[0].message.tool_calls or []:
                 args = json.loads(tc.function.arguments)
                 if tc.function.name == "Read":
-                    with open(args["file_path"], "r") as f:
-                        print(f.read())
-
-        messages.append(message_dict)
+                    result = read_file(args["file_path"])
+                    messages.append(
+                         {"role": "tool", "tool_call_id": tc.id, "content": result}
+                    )
         if not message_dict.get("tool_calls"):
                 print(response_message.content)
                 break
-
-
-        else:
-            if chat.choices[0].message.content:
-                print(chat.choices[0].message.content)
-
 
 if __name__ == "__main__":
     main()
