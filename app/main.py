@@ -1,12 +1,20 @@
 import argparse
 import os
 import sys
+import json 
 
 from openai import OpenAI
 
 API_KEY = os.getenv("OPENROUTER_API_KEY")
 BASE_URL = os.getenv("OPENROUTER_BASE_URL", default="https://openrouter.ai/api/v1")
 
+def read_file(path):
+    try:
+        with open(path, "r") as f:
+            return f.read()
+    except Exception as e:
+        return f"Error reading file: {e}"
+    
 
 def main():
     p = argparse.ArgumentParser()
@@ -43,14 +51,19 @@ def main():
         tool_choice="auto", 
     )
 
+    tools: List[ChatCompletionToolUnionParam] = [read_tool]
+
     if not chat.choices or len(chat.choices) == 0:
-        raise RuntimeError("no choices in response")
+        raise RuntimeError("No choices in response")
+    
+    if chat.choices[0].message.content:
+        print(chat.choices[0].message.content)
 
-    # You can use print statements as follows for debugging, they'll be visible when running tests.
-    print("Logs from your program will appear here!", file=sys.stderr)
-
-    # TODO: Uncomment the following line to pass the first stage
-    print(chat.choices[0].message.content)
+    for tc in chat.choices[0].message.tool_calls or []:
+        args = json.loads(tc.function.arguments)
+        if tc.function.name == "read_file":
+            with open(args["path"], "r") as f:
+                print(f.read())
 
 
 if __name__ == "__main__":
