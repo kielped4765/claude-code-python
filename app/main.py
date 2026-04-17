@@ -48,12 +48,34 @@ def main():
                             },
                             "required": ["file_path"],
                         },
-                    }
-                }
+                    },
+                },
+                {
+                    "type": "function",
+                    "function": {
+                        "name": "Write",
+                        "description": "Write content to a file",
+                        "parameters": {
+                            "type": "object",
+                            "properties": {
+                                "file_path": {
+                                    "type": "string",
+                                    "description": "The path of the file to write to",
+                                },
+                                "content": {
+                                    "type": "string",
+                                    "description": "The content to write to the file",
+                                },
+                            },
+                            "required": ["file_path", "content"],
+                        },
+                    },
+                },
             ],
-            tool_choice="auto", 
+            tool_choice="auto",
         )
 
+        
         if not chat.choices or len(chat.choices) == 0:
                 raise RuntimeError("no choices in response")
 
