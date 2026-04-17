@@ -1,6 +1,7 @@
 import argparse
 import os
 import sys
+import subprocess
 import json 
 
 from openai import OpenAI
@@ -24,6 +25,14 @@ def write_file(file_path, content):
      except Exception as e:
           return f"Error writing file: {e}"
      
+def Bash_tool(command: str) -> str:
+     """Execute a shell command
+     :param command: The command to execute
+     """
+     result = subprocess.run(command.split(), capture_output=True, text=True)
+     if result.stderr:
+          return result.stderr
+     return result.stdout
 
 def main():
     p = argparse.ArgumentParser()
@@ -80,6 +89,23 @@ def main():
                         },
                     },
                 },
+                {
+                     "type": "function",
+                     "function": {
+                          "name": "Bash_Tool",
+                          "description": "Execute a shell command",
+                          "parameters": {
+                               "type": "object",
+                               "required": ["command"],
+                               "properties": {
+                                    "command": {
+                                        "type": "string",
+                                        "descrpition": "The command to execute"
+                                    }
+                               }
+                          }
+                     }
+                }
             ],
             tool_choice="auto",
         )
