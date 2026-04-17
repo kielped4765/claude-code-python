@@ -29,7 +29,7 @@ def Bash_tool(command: str) -> str:
      """Execute a shell command
      :param command: The command to execute
      """
-     result = subprocess.run(command.split(), capture_output=True, text=True)
+     result = subprocess.run(command, shell=True, capture_output=True, text=True)
      if result.stderr:
           return result.stderr
      return result.stdout
@@ -92,7 +92,7 @@ def main():
                 {
                      "type": "function",
                      "function": {
-                          "name": "Bash_Tool",
+                          "name": "Bash_tool",
                           "description": "Execute a shell command",
                           "parameters": {
                                "type": "object",
@@ -147,6 +147,13 @@ def main():
                      messages.append(
                           {"role": "tool", "tool_call_id": tc.id, "content": result}
                      )
+                
+                elif tc.function.name == "Bash_tool":
+                     result = Bash_tool(args["command"])
+                     messages.append(
+                          {"role": "tool", "tool_call_id": tc.id, "name": tc.function.name, "content": result} 
+                     )
+                     
         if not message_dict.get("tool_calls"):
                 print(response_message.content)
                 break
