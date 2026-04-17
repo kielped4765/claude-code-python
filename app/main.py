@@ -15,6 +15,15 @@ def read_file(file_path):
     except Exception as e:
         return f"Error reading file: {e}"
     
+def write_file(file_path, content):
+     try:
+        os.makedirs(os.path.dirname(file_path), exist_ok=True)
+        with open(file_path, "w") as f:
+             f.write(content)
+        return f"Successfully wrote to {file_path}"
+     except Exception as e:
+          return f"Error writing file: {e}"
+     
 
 def main():
     p = argparse.ArgumentParser()
@@ -107,6 +116,11 @@ def main():
                     messages.append(
                          {"role": "tool", "tool_call_id": tc.id, "content": result}
                     )
+                elif tc.function.name == "Write":
+                     result = write_file(args["file_path"], args["content"])
+                     messages.append(
+                          {"role": "tool", "tool_call_id": tc.id, "content": result}
+                     )
         if not message_dict.get("tool_calls"):
                 print(response_message.content)
                 break
